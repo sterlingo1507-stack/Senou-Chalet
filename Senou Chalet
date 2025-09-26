@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculateur de Coût - Construction de Chalet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gradient-to-br from-emerald-50 to-blue-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">🏔️ Calculateur de Coût de Chalet</h1>
+            <p class="text-gray-600">Estimez le coût de construction de votre chalet de rêve</p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-8">
+            <!-- Formulaire de calcul -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6">Paramètres de votre chalet</h2>
+                
+                <!-- Superficie -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Superficie (pieds carrés)</label>
+                    <input type="range" id="superficie" min="800" max="4000" value="1500" 
+                           class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                    <div class="flex justify-between text-sm text-gray-500 mt-1">
+                        <span>800 pi²</span>
+                        <span id="superficieValue" class="font-semibold text-emerald-600">1500 pi²</span>
+                        <span>4000 pi²</span>
+                    </div>
+                </div>
+
+                <!-- Qualité des matériaux -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-3">Qualité des matériaux</label>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button class="qualite-btn bg-gray-100 hover:bg-emerald-100 border-2 border-transparent hover:border-emerald-300 rounded-lg p-3 text-center transition-all" data-qualite="economique" data-multiplier="0.8">
+                            <div class="text-2xl mb-1">🏠</div>
+                            <div class="text-sm font-medium">Économique</div>
+                            <div class="text-xs text-gray-500">-20%</div>
+                        </button>
+                        <button class="qualite-btn bg-emerald-100 border-2 border-emerald-300 rounded-lg p-3 text-center transition-all" data-qualite="standard" data-multiplier="1.0">
+                            <div class="text-2xl mb-1">🏡</div>
+                            <div class="text-sm font-medium">Standard</div>
+                            <div class="text-xs text-gray-500">Base</div>
+                        </button>
+                        <button class="qualite-btn bg-gray-100 hover:bg-emerald-100 border-2 border-transparent hover:border-emerald-300 rounded-lg p-3 text-center transition-all" data-qualite="premium" data-multiplier="1.4">
+                            <div class="text-2xl mb-1">🏘️</div>
+                            <div class="text-sm font-medium">Premium</div>
+                            <div class="text-xs text-gray-500">+40%</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Nombre d'occupants -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Nombre d'occupants</label>
+                    <div class="flex items-center space-x-4">
+                        <button type="button" onclick="ajusterOccupants(-1)" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2 px-3 rounded-lg transition-colors">-</button>
+                        <div class="flex-1 text-center">
+                            <span id="occupantsValue" class="text-2xl font-bold text-emerald-600">4</span>
+                            <div class="text-sm text-gray-500">personnes</div>
+                        </div>
+                        <button type="button" onclick="ajusterOccupants(1)" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2 px-3 rounded-lg transition-colors">+</button>
+                    </div>
+                    <div class="text-xs text-gray-500 text-center mt-2">Influence les besoins en plomberie, électricité et finitions</div>
+                </div>
+
+                <!-- Région -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Région</label>
+                    <select id="region" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                        <option value="1.0">Québec rural</option>
+                        <option value="1.2">Montréal/Québec</option>
+                        <option value="1.3">Toronto/Vancouver</option>
+                        <option value="0.9">Provinces maritimes</option>
+                        <option value="1.1">Alberta/Saskatchewan</option>
+                    </select>
+                </div>
+
+                <!-- Options supplémentaires -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-3">Options supplémentaires</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center">
+                            <input type="checkbox" id="fondation" class="rounded text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2 text-sm">Fondation renforcée (+15 000$)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" id="foyer" class="rounded text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2 text-sm">Foyer au bois (+8 000$)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" id="terrasse" class="rounded text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2 text-sm">Grande terrasse (+12 000$)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" id="isolation" class="rounded text-emerald-600 focus:ring-emerald-500">
+                            <span class="ml-2 text-sm">Isolation supérieure (+10 000$)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button onclick="calculerCout()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                    Calculer le coût estimé
+                </button>
+            </div>
+
+            <!-- Résultats -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6">Estimation des coûts</h2>
+                
+                <div id="resultats" class="hidden">
+                    <!-- Coût total -->
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-6 mb-6">
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-emerald-600" id="coutTotal">0$</div>
+                            <div class="text-sm text-gray-600 mt-1">Coût total estimé</div>
+                            <div class="text-xs text-gray-500 mt-2" id="coutParPied">0$ par pied carré</div>
+                        </div>
+                    </div>
+
+                    <!-- Répartition des coûts -->
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Répartition des coûts</h3>
+                        <canvas id="chartCouts" width="400" height="300"></canvas>
+                    </div>
+
+                    <!-- Détails -->
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                            <span class="text-gray-600">Structure et charpente</span>
+                            <span class="font-semibold" id="coutStructure">0$</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                            <span class="text-gray-600">Matériaux extérieurs</span>
+                            <span class="font-semibold" id="coutExterieur">0$</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                            <span class="text-gray-600">Plomberie et électricité</span>
+                            <span class="font-semibold" id="coutPlomberie">0$</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                            <span class="text-gray-600">Finitions intérieures</span>
+                            <span class="font-semibold" id="coutFinitions">0$</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                            <span class="text-gray-600">Main-d'œuvre</span>
+                            <span class="font-semibold" id="coutMainOeuvre">0$</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-gray-600">Options supplémentaires</span>
+                            <span class="font-semibold" id="coutOptions">0$</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="placeholder" class="text-center text-gray-400 py-12">
+                    <div class="text-6xl mb-4">🏗️</div>
+                    <p>Ajustez les paramètres et cliquez sur "Calculer" pour voir l'estimation</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations supplémentaires -->
+        <div class="mt-8 bg-blue-50 border border-blue-200 rounded-xl p-6">
+            <h3 class="text-lg font-semibold text-blue-800 mb-3">💡 Informations importantes</h3>
+            <div class="grid md:grid-cols-2 gap-4 text-sm text-blue-700">
+                <div>
+                    <strong>Coûts non inclus :</strong>
+                    <ul class="list-disc list-inside mt-1 space-y-1">
+                        <li>Terrain et préparation du site</li>
+                        <li>Permis de construction</li>
+                        <li>Raccordements aux services</li>
+                        <li>Aménagement paysager</li>
+                    </ul>
+                </div>
+                <div>
+                    <strong>Facteurs variables :</strong>
+                    <ul class="list-disc list-inside mt-1 space-y-1">
+                        <li>Accès au site de construction</li>
+                        <li>Conditions du marché local</li>
+                        <li>Complexité architecturale</li>
+                        <li>Saison de construction</li>
+                    </ul>
+                </div>
+            </div>
+            <p class="text-xs text-blue-600 mt-4"><strong>Note :</strong> Ces estimations sont approximatives et peuvent varier selon les conditions locales et les entrepreneurs.</p>
+        </div>
+    </div>
+
+    <script>
+        let qualiteSelectionnee = 'standard';
+        let multiplierQualite = 1.0;
+        let chartInstance = null;
+        let nombreOccupants = 4;
+
+        // Gestion du slider de superficie
+        const superficieSlider = document.getElementById('superficie');
+        const superficieValue = document.getElementById('superficieValue');
+
+        superficieSlider.addEventListener('input', function() {
+            superficieValue.textContent = this.value + ' pi²';
+        });
+
+        // Gestion des boutons de qualité
+        document.querySelectorAll('.qualite-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Retirer la sélection précédente
+                document.querySelectorAll('.qualite-btn').forEach(b => {
+                    b.classList.remove('bg-emerald-100', 'border-emerald-300');
+                    b.classList.add('bg-gray-100', 'border-transparent');
+                });
+                
+                // Ajouter la sélection actuelle
+                this.classList.remove('bg-gray-100', 'border-transparent');
+                this.classList.add('bg-emerald-100', 'border-emerald-300');
+                
+                qualiteSelectionnee = this.dataset.qualite;
+                multiplierQualite = parseFloat(this.dataset.multiplier);
+            });
+        });
+
+        // Gestion du nombre d'occupants
+        function ajusterOccupants(changement) {
+            nombreOccupants = Math.max(1, Math.min(12, nombreOccupants + changement));
+            document.getElementById('occupantsValue').textContent = nombreOccupants;
+        }
+
+        function calculerCout() {
+            const superficie = parseInt(document.getElementById('superficie').value);
+            const multiplierRegion = parseFloat(document.getElementById('region').value);
+            
+            // Coût de base par pied carré (CAD)
+            const coutBasePied = 180;
+            
+            // Multiplier basé sur le nombre d'occupants (plus d'occupants = plus de salles de bain, prises électriques, etc.)
+            const multiplierOccupants = 1 + ((nombreOccupants - 2) * 0.08); // Base de 2 occupants, +8% par occupant supplémentaire
+            
+            // Calcul des coûts de base
+            const coutBase = superficie * coutBasePied * multiplierQualite * multiplierRegion;
+            
+            // Répartition des coûts (pourcentages) - plomberie et finitions influencées par les occupants
+            const structure = coutBase * 0.25;
+            const exterieur = coutBase * 0.20;
+            const plomberie = coutBase * 0.15 * multiplierOccupants; // Plus d'occupants = plus de plomberie
+            const finitions = coutBase * 0.25 * Math.min(multiplierOccupants, 1.3); // Finitions légèrement influencées
+            const mainOeuvre = coutBase * 0.15;
+            
+            // Options supplémentaires
+            let coutOptions = 0;
+            if (document.getElementById('fondation').checked) coutOptions += 15000;
+            if (document.getElementById('foyer').checked) coutOptions += 8000;
+            if (document.getElementById('terrasse').checked) coutOptions += 12000;
+            if (document.getElementById('isolation').checked) coutOptions += 10000;
+            
+            const coutTotal = coutBase + coutOptions;
+            const coutParPied = Math.round(coutTotal / superficie);
+            
+            // Affichage des résultats
+            document.getElementById('placeholder').classList.add('hidden');
+            document.getElementById('resultats').classList.remove('hidden');
+            
+            document.getElementById('coutTotal').textContent = formatMontant(coutTotal);
+            document.getElementById('coutParPied').textContent = formatMontant(coutParPied) + ' par pied carré';
+            document.getElementById('coutStructure').textContent = formatMontant(structure);
+            document.getElementById('coutExterieur').textContent = formatMontant(exterieur);
+            document.getElementById('coutPlomberie').textContent = formatMontant(plomberie);
+            document.getElementById('coutFinitions').textContent = formatMontant(finitions);
+            document.getElementById('coutMainOeuvre').textContent = formatMontant(mainOeuvre);
+            document.getElementById('coutOptions').textContent = formatMontant(coutOptions);
+            
+            // Création du graphique
+            creerGraphique([structure, exterieur, plomberie, finitions, mainOeuvre, coutOptions]);
+        }
+
+        function formatMontant(montant) {
+            return new Intl.NumberFormat('fr-CA', {
+                style: 'currency',
+                currency: 'CAD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(montant);
+        }
+
+        function creerGraphique(donnees) {
+            const ctx = document.getElementById('chartCouts').getContext('2d');
+            
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+            
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Structure', 'Extérieur', 'Plomberie/Élec.', 'Finitions', 'Main-d\'œuvre', 'Options'],
+                    datasets: [{
+                        data: donnees,
+                        backgroundColor: [
+                            '#10B981',
+                            '#3B82F6',
+                            '#F59E0B',
+                            '#EF4444',
+                            '#8B5CF6',
+                            '#6B7280'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                usePointStyle: true,
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Calcul initial
+        calculerCout();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'984fc371c3eaa29a',t:'MTc1ODg1ODI3My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
